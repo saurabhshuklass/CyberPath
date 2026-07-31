@@ -3,11 +3,15 @@ package com.example.cyberpath.notifications
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
+import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import com.example.cyberpath.DashboardActivity
 import com.example.cyberpath.R
 
 object NotificationHelper {
@@ -24,13 +28,10 @@ object NotificationHelper {
                 NotificationManager.IMPORTANCE_DEFAULT
             )
 
-            channel.description =
-                "CyberPath Alerts & Reminders"
+            channel.description = "CyberPath Alerts & Reminders"
 
             val manager =
-                context.getSystemService(
-                    NotificationManager::class.java
-                )
+                context.getSystemService(NotificationManager::class.java)
 
             manager.createNotificationChannel(channel)
         }
@@ -44,16 +45,45 @@ object NotificationHelper {
         id: Int
     ) {
 
-        val notification =
-            NotificationCompat.Builder(
+        val intent = Intent(
+            context,
+            DashboardActivity::class.java
+        ).apply {
+
+            flags =
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+
+        val pendingIntent =
+            PendingIntent.getActivity(
                 context,
-                CHANNEL_ID
+                id,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or
+                        PendingIntent.FLAG_IMMUTABLE
             )
+
+        val largeIcon =
+            BitmapFactory.decodeResource(
+                context.resources,
+                R.mipmap.ic_launcher
+            )
+
+        val notification =
+            NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
+                .setLargeIcon(largeIcon)
                 .setContentTitle(title)
                 .setContentText(message)
+                .setStyle(
+                    NotificationCompat.BigTextStyle()
+                        .bigText(message)
+                )
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
                 .setAutoCancel(true)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setContentIntent(pendingIntent)
                 .build()
 
         NotificationManagerCompat
@@ -61,5 +91,4 @@ object NotificationHelper {
             .notify(id, notification)
 
     }
-
 }

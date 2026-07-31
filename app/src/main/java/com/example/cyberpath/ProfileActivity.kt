@@ -10,6 +10,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.example.cyberpath.utils.AvatarManager
 
 class ProfileActivity : AppCompatActivity() {
 
@@ -102,11 +103,18 @@ class ProfileActivity : AppCompatActivity() {
                     document.getString("course")
                         ?: "MCA Cyber Security"
 
+                val avatar =
+                    document.getLong("avatar")?.toInt() ?: 1
+
                 txtName.text = name
 
                 txtEmail.text = email
 
                 txtCourse.text = course
+
+                imgProfile.setImageResource(
+                    AvatarManager.getAvatar(avatar)
+                )
 
             }
             .addOnFailureListener {

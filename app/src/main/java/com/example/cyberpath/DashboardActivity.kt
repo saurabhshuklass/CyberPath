@@ -33,14 +33,14 @@ import java.util.Date
 import java.util.Locale
 import com.example.cyberpath.utils.ClickAnimation
 import com.example.cyberpath.notifications.NotificationHelper
-
+import com.example.cyberpath.utils.NotificationPreferences
 
 
 class DashboardActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
     private lateinit var firestore: FirebaseFirestore
-
+    private lateinit var notificationPreferences: NotificationPreferences
     private lateinit var txtCertificateStatus: TextView
     private lateinit var txtName: TextView
     private lateinit var txtProgressPercent: TextView
@@ -60,7 +60,6 @@ class DashboardActivity : AppCompatActivity() {
     private lateinit var layoutEmptyState: LinearLayout
 
     private lateinit var newsCacheManager: NewsCacheManager
-
     private val newsRepository = NewsRepository()
 
     private val NEWS_API_KEY = BuildConfig.NEWS_API_KEY
@@ -88,7 +87,7 @@ class DashboardActivity : AppCompatActivity() {
 
         rvNews = findViewById(R.id.rvNews)
         swipeRefreshNews = findViewById(R.id.swipeRefreshNews)
-
+        notificationPreferences = NotificationPreferences(this)
         lottieLoading = findViewById(R.id.lottieLoading)
         layoutEmptyState = findViewById(R.id.layoutEmptyState)
 
@@ -347,12 +346,40 @@ class DashboardActivity : AppCompatActivity() {
 
                     rvNews.adapter =
                         NewsAdapter(newsList)
-                    NotificationHelper.showNotification(
-                        this@DashboardActivity,
-                        "🛡 CyberPath",
-                        "New Cyber Security News Available!",
-                        101
-                    )
+                    if (notificationPreferences.canShowNotification()) {
+
+                        val pref =
+                            getSharedPreferences(
+                                "notification_settings",
+                                MODE_PRIVATE
+                            )
+
+                        val master =
+                            pref.getBoolean(
+                                "notifications_enabled",
+                                true
+                            )
+
+                        val news =
+                            pref.getBoolean(
+                                "news",
+                                true
+                            )
+
+                        if (master && news) {
+
+                            NotificationHelper.showNotification(
+                                this@DashboardActivity,
+                                "🛡 CyberPath",
+                                "New Cyber Security News Available!",
+                                101
+                            )
+
+                        }
+
+                        notificationPreferences.saveNotificationTime()
+
+                    }
 
                     RecyclerAnimation.animate(rvNews)
 

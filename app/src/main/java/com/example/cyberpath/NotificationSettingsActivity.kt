@@ -3,19 +3,25 @@ package com.example.cyberpath
 import android.content.Context
 import android.os.Bundle
 import android.widget.ImageButton
-import android.widget.Switch
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.cyberpath.manager.ReminderScheduler
+import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.snackbar.Snackbar
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class NotificationSettingsActivity : AppCompatActivity() {
 
     private lateinit var btnBack: ImageButton
-
-    private lateinit var switchDaily: Switch
-    private lateinit var switchNews: Switch
-    private lateinit var switchQuiz: Switch
-    private lateinit var switchPractical: Switch
+    private lateinit var switchMaster: MaterialSwitch
+    private lateinit var switchDaily: MaterialSwitch
+    private lateinit var switchNews: MaterialSwitch
+    private lateinit var switchQuiz: MaterialSwitch
+    private lateinit var switchPractical: MaterialSwitch
+    private lateinit var txtStatus: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,9 +37,9 @@ class NotificationSettingsActivity : AppCompatActivity() {
     private fun initViews() {
 
         btnBack = findViewById(R.id.btnBack)
-
+        switchMaster = findViewById(R.id.switchMaster)
         switchDaily = findViewById(R.id.switchDaily)
-
+        txtStatus = findViewById(R.id.txtStatus)
         switchNews = findViewById(R.id.switchNews)
 
         switchQuiz = findViewById(R.id.switchQuiz)
@@ -48,6 +54,9 @@ class NotificationSettingsActivity : AppCompatActivity() {
             "notification_settings",
             Context.MODE_PRIVATE
         )
+
+        switchMaster.isChecked =
+            pref.getBoolean("notifications_enabled", true)
 
         switchDaily.isChecked =
             pref.getBoolean("daily", true)
@@ -73,6 +82,11 @@ class NotificationSettingsActivity : AppCompatActivity() {
         pref.edit()
 
             .putBoolean(
+                "notifications_enabled",
+                switchMaster.isChecked
+            )
+
+            .putBoolean(
                 "daily",
                 switchDaily.isChecked
             )
@@ -94,6 +108,13 @@ class NotificationSettingsActivity : AppCompatActivity() {
 
             .apply()
 
+        txtStatus.text =
+            "✔ Last Updated: ${
+                SimpleDateFormat(
+                    "hh:mm a",
+                    Locale.getDefault()
+                ).format(Date())
+            }"
     }
 
     private fun setupListeners() {
@@ -125,10 +146,10 @@ class NotificationSettingsActivity : AppCompatActivity() {
 
             }
 
-            Toast.makeText(
-                this,
-                "Daily Reminder Updated",
-                Toast.LENGTH_SHORT
+            Snackbar.make(
+                switchDaily,
+                "Daily reminder updated",
+                Snackbar.LENGTH_SHORT
             ).show()
 
         }
@@ -224,6 +245,36 @@ class NotificationSettingsActivity : AppCompatActivity() {
                 Toast.LENGTH_SHORT
             ).show()
 
+        }
+
+        switchMaster.setOnCheckedChangeListener { _, checked ->
+
+            switchDaily.isEnabled = checked
+            switchNews.isEnabled = checked
+            switchQuiz.isEnabled = checked
+            switchPractical.isEnabled = checked
+
+            if (!checked) {
+                ReminderScheduler.cancelReminder(this, 101)
+                ReminderScheduler.cancelReminder(this, 102)
+                ReminderScheduler.cancelReminder(this, 103)
+                ReminderScheduler.cancelReminder(this, 104)
+            } else {
+
+                if (switchDaily.isChecked)
+                    ReminderScheduler.scheduleReminder(this, "DAILY", 9, 0, 101)
+
+                if (switchNews.isChecked)
+                    ReminderScheduler.scheduleReminder(this, "NEWS", 10, 0, 102)
+
+                if (switchQuiz.isChecked)
+                    ReminderScheduler.scheduleReminder(this, "QUIZ", 18, 0, 103)
+
+                if (switchPractical.isChecked)
+                    ReminderScheduler.scheduleReminder(this, "PRACTICAL", 20, 0, 104)
+            }
+
+            saveSettings()
         }
 
     }

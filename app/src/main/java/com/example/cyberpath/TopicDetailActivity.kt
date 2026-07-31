@@ -86,34 +86,42 @@ class TopicDetailActivity : AppCompatActivity() {
 
             val pdfName = when (topicTitle) {
 
-                "Introduction to Cyber Security" ->
-                    "Saurabh's Resume.pdf"
+                "Introduction to Cyber Security" -> "Saurabh_Resume.pdf"
 
-                "Cyber Threats & Attacks" ->
-                    "Saurabh's Resume.pdf"
+                "Cyber Threats" -> "cyber_threats.pdf"
 
-                "Password Security" ->
-                    "Saurabh's Resume.pdf"
+                "Password Security" -> "password_security.pdf"
 
-                "Phishing Attacks" ->
-                    "Saurabh's Resume.pdf"
+                "Phishing Attacks" -> "phishing.pdf"
 
-                "Malware & Ransomware" ->
-                    "Saurabh's Resume.pdf"
+                "Malware" -> "malware.pdf"
 
-                "Social Engineering" ->
-                    "Saurabh's Resume.pdf"
+                "Social Engineering" -> "social_engineering.pdf"
 
-                "Network Security" ->
-                    "Saurabh's Resume.pdf"
+                "Network Security" -> "network_security.pdf"
 
-                "Safe Browsing Practices" ->
-                    "Saurabh's Resume.pdf"
+                "Safe Browsing" -> "safe_browsing.pdf"
 
-                else -> ""
+                else -> null
             }
 
-            openPdfFromAssets(pdfName)
+            if (pdfName != null) {
+
+                val intent = Intent(this, PdfViewerActivity::class.java)
+
+                intent.putExtra("pdfName", pdfName)
+                intent.putExtra("title", topicTitle)
+
+                startActivity(intent)
+
+            } else {
+
+                Toast.makeText(
+                    this,
+                    "PDF not available",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
 
         // Mark Completed
@@ -208,15 +216,27 @@ class TopicDetailActivity : AppCompatActivity() {
                 Intent.FLAG_GRANT_READ_URI_PERMISSION
             )
 
-            startActivity(intent)
+            if (intent.resolveActivity(packageManager) != null) {
+                startActivity(intent)
+
+            } else {
+                Toast.makeText(
+                    this,
+                    "No PDF viewer installed.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
 
         } catch (e: Exception) {
 
+            e.printStackTrace()
+
             Toast.makeText(
                 this,
-                "PDF not found",
-                Toast.LENGTH_SHORT
+                e.toString(),
+                Toast.LENGTH_LONG
             ).show()
+
         }
     }
 

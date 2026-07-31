@@ -17,6 +17,10 @@
             android:name=".NewsDetailActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".PdfViewerActivity"
+            android:exported="false" />
+
         <receiver
             android:name=".receiver.ReminderReceiver"
             android:exported="false" />
@@ -136,6 +140,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".manager.PdfViewerActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

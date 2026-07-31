@@ -1,18 +1,27 @@
 package com.example.cyberpath
 
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.widget.ArrayAdapter
 import android.widget.Button
-import android.widget.EditText
-import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.Spinner
-import android.widget.Toast
+
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.textfield.TextInputEditText
+
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import android.view.LayoutInflater
-import androidx.appcompat.app.AlertDialog
+
+import com.example.cyberpath.adapter.AvatarAdapter
+import com.example.cyberpath.model.AvatarModel
 import com.example.cyberpath.utils.AvatarManager
 
 class AccountActivity : AppCompatActivity() {
@@ -22,19 +31,19 @@ class AccountActivity : AppCompatActivity() {
     private lateinit var firestore: FirebaseFirestore
 
     // Toolbar
-    private lateinit var btnBack: ImageButton
+    private lateinit var btnBack: android.widget.ImageButton
 
     // Profile
     private lateinit var imgProfile: ImageView
-    private lateinit var btnEditImage: ImageButton
+    private lateinit var btnEditImage: FloatingActionButton
 
-    // User Data
-    private lateinit var edtName: EditText
-    private lateinit var edtEmail: EditText
+    // User Information
+    private lateinit var edtName: TextInputEditText
+    private lateinit var edtEmail: TextInputEditText
     private lateinit var spinnerCourse: Spinner
 
-    // Save
-    private lateinit var btnSave: Button
+    // Save Button
+    private lateinit var btnSave: MaterialButton
 
     private val courses = arrayOf(
         "MCA Cyber Security",
@@ -61,7 +70,6 @@ class AccountActivity : AppCompatActivity() {
         loadUserData()
 
         setupClickListeners()
-
     }
 
     private fun initFirebase() {
@@ -110,38 +118,39 @@ class AccountActivity : AppCompatActivity() {
 
         val uid = auth.currentUser?.uid ?: return
 
-        edtEmail.setText(auth.currentUser?.email)
+        // Set Email
+        edtEmail.setText(auth.currentUser?.email ?: "")
 
         firestore.collection("users")
-
             .document(uid)
-
             .get()
-
             .addOnSuccessListener { document ->
 
                 if (!document.exists()) return@addOnSuccessListener
 
-                edtName.setText(
-
+                val name =
                     document.getString("name") ?: ""
 
-                )
+                val course =
+                    document.getString("course")
+                        ?: "MCA Cyber Security"
 
                 selectedAvatar =
                     document.getLong("avatar")?.toInt() ?: 1
 
+                // Update UI
+                edtName.setText(name)
+
                 showAvatar(selectedAvatar)
 
-                val course =
+                // Optional profile text (only if these IDs exist)
+                findViewById<android.widget.TextView?>(R.id.txtProfileName)?.text =
+                    name
 
-                    document.getString("course")
+                findViewById<android.widget.TextView?>(R.id.txtProfileCourse)?.text =
+                    course
 
-                        ?: "MCA Cyber Security"
-
-                val position =
-
-                    courses.indexOf(course)
+                val position = courses.indexOf(course)
 
                 if (position != -1) {
 
@@ -151,14 +160,22 @@ class AccountActivity : AppCompatActivity() {
 
             }
 
+            .addOnFailureListener {
+
+                Snackbar.make(
+                    btnSave,
+                    "Failed to load profile.",
+                    Snackbar.LENGTH_SHORT
+                ).show()
+
+            }
+
     }
 
     private fun showAvatar(number: Int) {
 
         imgProfile.setImageResource(
-
             AvatarManager.getAvatar(number)
-
         )
 
     }
@@ -166,18 +183,20 @@ class AccountActivity : AppCompatActivity() {
     private fun setupClickListeners() {
 
         btnBack.setOnClickListener {
+
             finish()
-        }
-
-        btnSave.setOnClickListener {
-
-            saveUserData()
 
         }
 
         btnEditImage.setOnClickListener {
 
             showAvatarPicker()
+
+        }
+
+        btnSave.setOnClickListener {
+
+            saveUserData()
 
         }
 
@@ -193,7 +212,7 @@ class AccountActivity : AppCompatActivity() {
 
         if (name.isEmpty()) {
 
-            edtName.error = "Enter your name"
+            edtName.error = "Please enter your name"
 
             edtName.requestFocus()
 
@@ -201,11 +220,15 @@ class AccountActivity : AppCompatActivity() {
 
         }
 
+        // Disable button while saving
+        btnSave.isEnabled = false
+        btnSave.text = "Saving..."
+
         val updates = hashMapOf<String, Any>()
 
-        updates["avatar"] = selectedAvatar
         updates["name"] = name
         updates["course"] = course
+        updates["avatar"] = selectedAvatar
 
         firestore.collection("users")
             .document(uid)
@@ -213,22 +236,41 @@ class AccountActivity : AppCompatActivity() {
 
             .addOnSuccessListener {
 
-                Toast.makeText(
-                    this,
-                    "Profile Updated Successfully",
-                    Toast.LENGTH_SHORT
+                // Enable button again
+                btnSave.isEnabled = true
+                btnSave.text = "Save Changes"
+
+                // Update profile title if available
+                findViewById<android.widget.TextView?>(R.id.txtProfileName)?.text =
+                    name
+
+                findViewById<android.widget.TextView?>(R.id.txtProfileCourse)?.text =
+                    course
+
+                Snackbar.make(
+                    btnSave,
+                    "✅ Profile Updated Successfully",
+                    Snackbar.LENGTH_SHORT
                 ).show()
 
-                finish()
+                // Close screen after a short delay
+                btnSave.postDelayed({
+
+                    finish()
+
+                }, 700)
 
             }
 
-            .addOnFailureListener {
+            .addOnFailureListener { e ->
 
-                Toast.makeText(
-                    this,
-                    "Failed to update profile",
-                    Toast.LENGTH_SHORT
+                btnSave.isEnabled = true
+                btnSave.text = "Save Changes"
+
+                Snackbar.make(
+                    btnSave,
+                    "❌ ${e.localizedMessage}",
+                    Snackbar.LENGTH_LONG
                 ).show()
 
             }
@@ -240,37 +282,107 @@ class AccountActivity : AppCompatActivity() {
         val view = LayoutInflater.from(this)
             .inflate(R.layout.dialog_avatar_picker, null)
 
-        val dialog = AlertDialog.Builder(this)
-            .setTitle("Choose Avatar")
-            .setView(view)
-            .create()
+        val rvAvatar =
+            view.findViewById<RecyclerView>(R.id.rvAvatar)
 
-        val avatars = listOf(
+        val btnCancel =
+            view.findViewById<Button>(R.id.btnCancel)
 
-            view.findViewById<ImageView>(R.id.avatar1),
-            view.findViewById<ImageView>(R.id.avatar2),
-            view.findViewById<ImageView>(R.id.avatar3),
-            view.findViewById<ImageView>(R.id.avatar4),
-            view.findViewById<ImageView>(R.id.avatar5),
-            view.findViewById<ImageView>(R.id.avatar6)
+        val btnDialogSave =
+            view.findViewById<Button>(R.id.btnSave)
+
+        val dialog =
+            AlertDialog.Builder(this)
+                .setView(view)
+                .create()
+
+        // Transparent background
+        dialog.window?.setBackgroundDrawableResource(
+            android.R.color.transparent
+        )
+
+        val avatars = mutableListOf(
+
+            AvatarModel(R.drawable.avatar1),
+            AvatarModel(R.drawable.avatar2),
+            AvatarModel(R.drawable.avatar3),
+            AvatarModel(R.drawable.avatar4),
+            AvatarModel(R.drawable.avatar5),
+            AvatarModel(R.drawable.avatar6)
 
         )
 
-        avatars.forEachIndexed { index, imageView ->
+        // Highlight current avatar
+        if (selectedAvatar in 1..avatars.size) {
 
-            imageView.setOnClickListener {
+            avatars[selectedAvatar - 1].selected = true
 
-                selectedAvatar = index + 1
+        }
 
-                showAvatar(selectedAvatar)
+        rvAvatar.layoutManager =
+            GridLayoutManager(this, 3)
 
-                dialog.dismiss()
+        var selectedImage = selectedAvatar
+
+        var adapter: AvatarAdapter? = null
+
+        adapter = AvatarAdapter(avatars) { avatar ->
+
+            // Remove previous selection
+            avatars.forEach {
+
+                it.selected = false
 
             }
+
+            // Select clicked avatar
+            avatar.selected = true
+
+            adapter?.notifyDataSetChanged()
+
+            selectedImage =
+                avatars.indexOf(avatar) + 1
+
+        }
+
+        rvAvatar.adapter = adapter
+
+        rvAvatar.adapter = adapter
+
+        btnCancel.setOnClickListener {
+
+            dialog.dismiss()
+
+        }
+
+        btnDialogSave.setOnClickListener {
+
+            selectedAvatar = selectedImage
+
+            showAvatar(selectedAvatar)
+
+            Snackbar.make(
+                btnSave,
+                "Avatar Updated",
+                Snackbar.LENGTH_SHORT
+            ).show()
+
+            dialog.dismiss()
 
         }
 
         dialog.show()
+
+    }
+
+    override fun finish() {
+
+        super.finish()
+
+        overridePendingTransition(
+            R.anim.slide_in_left,
+            R.anim.slide_out_right
+        )
 
     }
 }

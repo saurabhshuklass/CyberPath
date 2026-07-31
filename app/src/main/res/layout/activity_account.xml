@@ -4,7 +4,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#08142A">
+    android:background="@color/bg_dark"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,127 +18,243 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
             android:gravity="center_vertical">
 
             <ImageButton
                 android:id="@+id/btnBack"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
                 android:background="@drawable/card_bg"
+                android:elevation="4dp"
                 android:padding="12dp"
                 android:src="@drawable/ic_back"
-                app:tint="#35CFFF" />
+                app:tint="@color/accent_blue" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="18dp"
                 android:text="Account"
-                android:textColor="#FFFFFF"
-                android:textSize="24sp"
-                android:textStyle="bold"/>
+                android:textColor="@color/text_white"
+                android:textSize="28sp"
+                android:textStyle="bold" />
 
         </LinearLayout>
 
         <Space
             android:layout_width="match_parent"
-            android:layout_height="30dp"/>
+            android:layout_height="28dp" />
 
-        <!-- Profile Image -->
+        <!-- Profile -->
 
         <FrameLayout
-            android:layout_width="120dp"
-            android:layout_height="120dp"
+            android:layout_width="150dp"
+            android:layout_height="150dp"
             android:layout_gravity="center">
 
-            <ImageView
-                android:id="@+id/imgProfile"
-                android:layout_width="120dp"
-                android:layout_height="120dp"
-                android:background="@drawable/profile"
-                android:padding="6dp"
-                android:scaleType="centerCrop"
-                android:src="@drawable/avatar1"/>
+            <!-- Avatar Border -->
 
-            <ImageButton
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="150dp"
+                android:layout_height="150dp"
+                app:cardCornerRadius="75dp"
+                app:cardElevation="8dp"
+                app:strokeColor="@color/accent_blue"
+                app:strokeWidth="3dp">
+
+                <ImageView
+                    android:id="@+id/imgProfile"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/avatar1" />
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Camera Button -->
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
                 android:id="@+id/btnEditImage"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
                 android:layout_gravity="bottom|end"
-                android:background="@drawable/card_bg"
-                android:padding="8dp"
-                android:src="@drawable/camera"
-                app:tint="#35CFFF" />
+                android:layout_margin="6dp"
+                android:src="@drawable/edit"
+                app:backgroundTint="@color/accent_blue"
+                app:elevation="8dp"
+                app:maxImageSize="20dp"
+                app:tint="@android:color/white" />
 
         </FrameLayout>
 
+        <TextView
+            android:id="@+id/txtProfileName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="18dp"
+            android:text="Saurabh Shukla"
+            android:textColor="@color/text_white"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtProfileCourse"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="4dp"
+            android:text="MCA Cyber Security"
+            android:textColor="@color/text_gray"
+            android:textSize="14sp" />
+
         <Space
             android:layout_width="match_parent"
-            android:layout_height="30dp"/>
+            android:layout_height="30dp" />
 
-        <!-- Name -->
+        <!-- PART 2 STARTS FROM HERE -->
+
+        <!-- Full Name -->
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Full Name"
-            android:textColor="#8BA3D0"/>
+            android:layout_marginTop="20dp"
+            android:text="Full name"
+            android:textColor="@color/text_gray"
+            android:textStyle="bold"
+            android:textSize="14sp"/>
 
-        <EditText
-            android:id="@+id/edtName"
+        <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
-            android:layout_height="55dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:background="@drawable/input_glass"
-            android:padding="14dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#8BA3D0"/>
+            app:boxBackgroundColor="@color/card_bg"
+            app:boxCornerRadiusTopStart="18dp"
+            app:boxCornerRadiusTopEnd="18dp"
+            app:boxCornerRadiusBottomStart="18dp"
+            app:boxCornerRadiusBottomEnd="18dp"
+            app:boxStrokeColor="@color/accent_blue">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Enter your full name"
+                android:padding="14dp"
+                android:textColor="@color/text_white"
+                android:textColorHint="@color/text_gray"/>
+
+        </com.google.android.material.textfield.TextInputLayout>
 
         <!-- Email -->
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="20dp"
             android:text="Email"
-            android:textColor="#8BA3D0"/>
+            android:textColor="@color/text_gray"
+            android:textStyle="bold"
+            android:textSize="14sp"/>
 
-        <EditText
-            android:id="@+id/edtEmail"
+        <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
-            android:layout_height="55dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:background="@drawable/input_glass"
-            android:enabled="false"
-            android:padding="14dp"
-            android:textColor="#FFFFFF"/>
+            app:boxBackgroundColor="@color/card_bg"
+            app:boxCornerRadiusTopStart="18dp"
+            app:boxCornerRadiusTopEnd="18dp"
+            app:boxCornerRadiusBottomStart="18dp"
+            app:boxCornerRadiusBottomEnd="18dp"
+            app:boxStrokeColor="@color/accent_blue">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtEmail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:padding="14dp"
+                android:textColor="@color/text_white"/>
+
+        </com.google.android.material.textfield.TextInputLayout>
+
 
         <!-- Course -->
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="20dp"
             android:text="Course"
-            android:textColor="#8BA3D0"/>
+            android:textColor="@color/text_gray"
+            android:textStyle="bold"
+            android:textSize="14sp"/>
 
-        <Spinner
-            android:id="@+id/spinnerCourse"
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
-            android:layout_height="55dp"
+            android:layout_height="60dp"
             android:layout_marginTop="8dp"
-            android:background="@drawable/input_glass"/>
+            app:cardBackgroundColor="@color/card_bg"
+            app:cardCornerRadius="18dp"
+            app:strokeColor="@color/accent_blue"
+            app:strokeWidth="1dp">
 
-        <Button
+            <Spinner
+                android:id="@+id/spinnerCourse"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@android:color/transparent"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:popupBackground="@color/card_bg"/>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- PART 3 STARTS HERE -->
+
+        <!-- Save Button -->
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSave"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:layout_marginTop="30dp"
-            android:background="@drawable/btn_login_bg"
+            android:layout_height="58dp"
+            android:layout_marginTop="32dp"
             android:text="Save Changes"
             android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"/>
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:textColor="@android:color/white"
+            android:padding="12dp"
+            app:backgroundTint="@color/accent_blue"
+            app:cornerRadius="30dp"
+            app:iconGravity="textStart"
+            app:iconPadding="12dp"
+            app:rippleColor="#80FFFFFF"/>
+
+        <!-- Small Information -->
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="24dp"
+            android:text="Your information is securely stored using Firebase 🔒"
+            android:textColor="@color/text_gray"
+            android:textSize="12sp"
+            android:gravity="center"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="30dp"
+            android:text="CyberPath v1.5"
+            android:textColor="@color/accent_blue"
+            android:textStyle="bold"
+            android:textSize="13sp"/>
 
     </LinearLayout>
 

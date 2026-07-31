@@ -2,12 +2,16 @@
 
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <external-files-path
-        name="documents"
-        path="Documents/" />
+    <cache-path
+        name="cache"
+        path="." />
 
-    <external-path
-        name="downloads"
+    <files-path
+        name="files"
+        path="." />
+
+    <external-files-path
+        name="external_files"
         path="." />
 
 </paths>
