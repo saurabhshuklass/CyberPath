@@ -1,8 +1,9 @@
-# 🛡️ CyberPath
-
 <p align="center">
   <img src="screenshots/banner.png" alt="CyberPath Banner" width="100%">
-</p>
+</p>    
+
+# 🛡️ CyberPath
+
 
 <p align="center">
   <b>Cyber Security Awareness and Practical Training Android Application</b><br>
@@ -37,7 +38,7 @@ The application is built using Kotlin and Firebase with a clean Material Design 
 * Provide practical cyber security exercises.
 * Help beginners understand cyber attacks.
 * Track user learning progress.
-* Deliver live cyber security news.
+* Deliver live cybersecurity news.
 * Award certificates after successful completion.
 
 ---
