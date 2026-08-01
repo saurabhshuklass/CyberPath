@@ -1,3 +1,11 @@
+# 📥 Download APK
+
+Download the latest CyberPath APK from the **Releases** section.
+
+👉 **Latest Release:**  
+https://github.com/saurabhshuklass/CyberPath/releases/latest
+
+
 <p align="center">
   <img src="screenshots/banner.png" alt="CyberPath Banner" width="100%">
 </p>    
