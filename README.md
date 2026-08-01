@@ -11,12 +11,29 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Android-green">
-  <img src="https://img.shields.io/badge/Language-Kotlin-blue">
-  <img src="https://img.shields.io/badge/Backend-Firebase-orange">
-  <img src="https://img.shields.io/badge/API-Google%20Safe%20Browsing-red">
-  <img src="https://img.shields.io/badge/News-Currents%20API-purple">
-  <img src="https://img.shields.io/badge/Material%20Design-3-blueviolet">
+
+<img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white"/>
+
+<img src="https://img.shields.io/badge/Language-Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white"/>
+
+<img src="https://img.shields.io/badge/Backend-Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black"/>
+
+<img src="https://img.shields.io/badge/Database-Firestore-FF9800?style=for-the-badge"/>
+
+<img src="https://img.shields.io/badge/Material-Material%203-1E88E5?style=for-the-badge"/>
+
+<img src="https://img.shields.io/badge/API-Google%20Safe%20Browsing-4285F4?style=for-the-badge&logo=google"/>
+
+<img src="https://img.shields.io/badge/API-Currents%20News-00BCD4?style=for-the-badge"/>
+
+<img src="https://img.shields.io/badge/Min%20SDK-24-success?style=for-the-badge"/>
+
+<img src="https://img.shields.io/badge/Target%20SDK-36-blue?style=for-the-badge"/>
+
+<img src="https://img.shields.io/badge/Status-Completed-brightgreen?style=for-the-badge"/>
+
+<img src="https://img.shields.io/badge/License-Educational-red?style=for-the-badge"/>
+
 </p>
 
 ---
