@@ -236,7 +236,7 @@ class ProfileActivity : AppCompatActivity() {
 Cyber Security Awareness & Practical Training App
 
 Download:
-https://github.com/YOUR_GITHUB_USERNAME/CyberPath
+https://github.com/saurabhshuklass/CyberPath/releases/latest
 
 Learn Cyber Security in a practical way.
             """.trimIndent()
