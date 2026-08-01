@@ -55,6 +55,109 @@ The application is built using Kotlin and Firebase with a clean Material Design 
 
 ---
 
+# 📸 Application Screenshots
+
+## 🌟 Splash Screen
+
+<p align="center">
+  <img src="screenshots/splash.png" alt="Splash Screen" width="250">
+</p>
+
+---
+
+## 🔐 Authentication
+
+<p align="center">
+  <img src="screenshots/login.png" alt="Login" width="250">
+  <img src="screenshots/register.png" alt="Register" width="250">
+  <img src="screenshots/pass_change.png" alt="Forgot Password" width="250">
+</p>
+
+---
+
+## 🏠 Dashboard
+
+<p align="center">
+  <img src="screenshots/dashboard.png" alt="Dashboard" width="300">
+</p>
+
+---
+
+## 📚 Learning Module
+
+<p align="center">
+  <img src="screenshots/learning.png" alt="Learning Module" width="250">
+  <img src="screenshots/topic.png" alt="Topic Details" width="250">
+</p>
+
+---
+
+## 📄 PDF Notes
+
+<p align="center">
+  <img src="screenshots/about.png" alt="PDF Notes" width="250">
+  <img src="screenshots/privacy.png" alt="Privacy Policy" width="250">
+</p>
+
+---
+
+## 🧪 Practical Module
+
+<p align="center">
+  <img src="screenshots/practical.png" alt="Practical Module" width="250">
+  <img src="screenshots/password_checker.png" alt="Password Strength Checker" width="250">
+  <img src="screenshots/url_checker.png" alt="URL Safety Checker" width="250">
+</p>
+
+<p align="center">
+  <img src="screenshots/phishing.png" alt="Phishing Detection" width="250">
+  <img src="screenshots/email.png" alt="Email Analyzer" width="250">
+  <img src="screenshots/simulation.png" alt="Social Engineering Simulator" width="250">
+</p>
+
+---
+
+## 📝 Quiz Module
+
+<p align="center">
+  <img src="screenshots/quiz.png" alt="Quiz" width="250">
+  <img src="screenshots/result.png" alt="Quiz Result" width="250">
+</p>
+
+---
+
+## 🏆 Certificate
+
+<p align="center">
+  <img src="screenshots/certificate.png" alt="Certificate" width="300">
+</p>
+
+---
+
+## 📰 Live Cyber Security News
+
+<p align="center">
+  <img src="screenshots/news.png" alt="Live News" width="300">
+</p>
+
+---
+
+## 👤 User Profile
+
+<p align="center">
+  <img src="screenshots/profile.png" alt="Profile" width="250">
+  <img src="screenshots/account.png" alt="Account" width="250">
+</p>
+
+---
+
+## ⚙️ Settings
+
+<p align="center">
+  <img src="screenshots/setting.png" alt="Settings" width="250">
+  <img src="screenshots/notification.png" alt="Notifications" width="250">
+</p>
+
 ## 🏠 Dashboard
 
 * User Profile Card
