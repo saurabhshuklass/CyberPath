@@ -591,6 +591,22 @@ Testing performed:
 
 ---
 
+# 🔒 Security Checklist
+
+The project follows secure development practices:
+
+- ✅ Firebase Authentication for secure user login
+- ✅ Cloud Firestore with authenticated user access
+- ✅ API keys stored in `local.properties`
+- ✅ No hardcoded credentials in source code
+- ✅ `google-services.json` excluded from public repositories (recommended)
+- ✅ HTTPS communication for API requests
+- ✅ Input validation in practical modules
+- ✅ Sensitive files ignored using `.gitignore`
+- ✅ User progress stored securely in Firestore
+
+---
+
 # 📄 License
 
 This project is developed for educational and academic purposes as part of the MCA Final Year curriculum.
