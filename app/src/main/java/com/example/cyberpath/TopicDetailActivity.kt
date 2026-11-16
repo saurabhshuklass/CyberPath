@@ -1,3 +1,4 @@
+
 package com.example.cyberpath
 
 import android.content.Intent
@@ -6,23 +7,57 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.FileProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
-import java.io.File
-import java.io.FileOutputStream
 
 class TopicDetailActivity : AppCompatActivity() {
 
     private lateinit var firestore: FirebaseFirestore
     private lateinit var auth: FirebaseAuth
 
-    override fun onCreate(savedInstanceState: Bundle?) {
+    private lateinit var btnComplete: Button
+    private lateinit var btnOpenPdf: Button
 
+    private var hasOpenedPdf = false
+    private var topicTitle = ""
+
+    private val pdfLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+
+            if (result.resultCode == RESULT_OK) {
+
+                hasOpenedPdf = true
+
+                btnComplete.isEnabled = true
+                btnComplete.alpha = 1f
+
+                btnComplete.text = "✓ Mark as Completed"
+
+                Toast.makeText(
+                    this,
+                    "PDF opened successfully. You can now complete this topic.",
+                    Toast.LENGTH_SHORT
+                ).show()
+
+            } else {
+
+                Toast.makeText(
+                    this,
+                    "Please open the PDF before completing this topic.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         setContentView(R.layout.activity_topic_detail)
 
         firestore = FirebaseFirestore.getInstance()
@@ -37,19 +72,23 @@ class TopicDetailActivity : AppCompatActivity() {
         val txtContent =
             findViewById<TextView>(R.id.txtContent)
 
-        val btnOpenPdf =
-            findViewById<Button>(R.id.btnOpenPdf)
+        btnOpenPdf =
+            findViewById(R.id.btnOpenPdf)
 
-        val btnComplete =
-            findViewById<Button>(R.id.btnComplete)
+        btnComplete =
+            findViewById(R.id.btnComplete)
 
-        val topicTitle =
+        topicTitle =
             intent.getStringExtra("topicTitle") ?: ""
 
         txtTitle.text = topicTitle
 
-        txtContent.text =
-            getTopicContent(topicTitle)
+        txtContent.text = getTopicContent(topicTitle)
+
+        // Initially disable completion
+
+        btnComplete.isEnabled = false
+        btnComplete.alpha = 0.45f
 
         // Topic Images
 
@@ -80,169 +119,200 @@ class TopicDetailActivity : AppCompatActivity() {
                 imgTopic.setImageResource(R.drawable.topic_browsing)
         }
 
+        checkTopicCompletion()
+
         // Open PDF
 
         btnOpenPdf.setOnClickListener {
 
             val pdfName = when (topicTitle) {
 
-                "Introduction to Cyber Security" -> "Saurabh_Resume.pdf"
+                "Introduction to Cyber Security" ->
+                    "Saurabh_Resume.pdf"
 
-                "Cyber Threats" -> "cyber_threats.pdf"
+                "Cyber Threats & Attacks" ->
+                    "cyber_threats.pdf"
 
-                "Password Security" -> "password_security.pdf"
+                "Password Security" ->
+                    "password_security.pdf"
 
-                "Phishing Attacks" -> "phishing.pdf"
+                "Phishing Attacks" ->
+                    "phishing.pdf"
 
-                "Malware" -> "malware.pdf"
+                "Malware & Ransomware" ->
+                    "malware.pdf"
 
-                "Social Engineering" -> "social_engineering.pdf"
+                "Social Engineering" ->
+                    "social_engineering.pdf"
 
-                "Network Security" -> "network_security.pdf"
+                "Network Security" ->
+                    "network_security.pdf"
 
-                "Safe Browsing" -> "safe_browsing.pdf"
+                "Safe Browsing Practices" ->
+                    "safe_browsing.pdf"
 
                 else -> null
             }
 
-            if (pdfName != null) {
-
-                val intent = Intent(this, PdfViewerActivity::class.java)
-
-                intent.putExtra("pdfName", pdfName)
-                intent.putExtra("title", topicTitle)
-
-                startActivity(intent)
-
-            } else {
+            if (pdfName == null) {
 
                 Toast.makeText(
                     this,
                     "PDF not available",
                     Toast.LENGTH_SHORT
                 ).show()
+
+                return@setOnClickListener
             }
+
+            val pdfIntent = Intent(
+                this,
+                PdfViewerActivity::class.java
+            )
+
+            pdfIntent.putExtra("pdfName", pdfName)
+            pdfIntent.putExtra("title", topicTitle)
+
+            pdfLauncher.launch(pdfIntent)
         }
 
         // Mark Completed
 
         btnComplete.setOnClickListener {
 
-            val uid =
-                auth.currentUser?.uid
-                    ?: return@setOnClickListener
+            if (!hasOpenedPdf) {
 
-            val progressRef =
-                firestore.collection("user_progress")
-                    .document(uid)
+                Toast.makeText(
+                    this,
+                    "Please open the PDF first.",
+                    Toast.LENGTH_SHORT
+                ).show()
 
-            progressRef.get()
-                .addOnSuccessListener { document ->
+                return@setOnClickListener
+            }
 
-                    if (document.getBoolean(topicTitle) == true) {
-
-                        Toast.makeText(
-                            this,
-                            "Topic Already Completed",
-                            Toast.LENGTH_SHORT
-                        ).show()
-
-                    } else {
-
-                        progressRef.set(
-                            mapOf(topicTitle to true),
-                            SetOptions.merge()
-                        )
-                            .addOnSuccessListener {
-
-                                firestore.collection("users")
-                                    .document(uid)
-                                    .update(
-                                        "completedTopics",
-                                        FieldValue.increment(1)
-                                    )
-                                    .addOnSuccessListener {
-
-                                        Toast.makeText(
-                                            this,
-                                            "Topic Completed Successfully",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-
-                                        finish()
-                                    }
-                            }
-                    }
-                }
+            saveProgress()
         }
     }
 
-    private fun openPdfFromAssets(
-        pdfName: String
-    ) {
+    // Check Existing Topic Completion
 
-        try {
+    private fun checkTopicCompletion() {
 
-            val file =
-                File(cacheDir, pdfName)
+        val uid = auth.currentUser?.uid ?: return
 
-            if (!file.exists()) {
+        firestore.collection("user_progress")
+            .document(uid)
+            .get()
+            .addOnSuccessListener { document ->
 
-                assets.open(pdfName).use { input ->
+                if (document.getBoolean(topicTitle) == true) {
 
-                    FileOutputStream(file).use { output ->
-
-                        input.copyTo(output)
-                    }
+                    btnComplete.isEnabled = false
+                    btnComplete.alpha = 0.65f
+                    btnComplete.text = "✓ Already Completed"
                 }
             }
+    }
 
-            val uri =
-                FileProvider.getUriForFile(
-                    this,
-                    "$packageName.provider",
-                    file
-                )
+    // Save Progress to Firebase
 
-            val intent =
-                Intent(Intent.ACTION_VIEW)
+    private fun saveProgress() {
 
-            intent.setDataAndType(
-                uri,
-                "application/pdf"
-            )
+        val uid = auth.currentUser?.uid
 
-            intent.addFlags(
-                Intent.FLAG_GRANT_READ_URI_PERMISSION
-            )
-
-            if (intent.resolveActivity(packageManager) != null) {
-                startActivity(intent)
-
-            } else {
-                Toast.makeText(
-                    this,
-                    "No PDF viewer installed.",
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-
-        } catch (e: Exception) {
-
-            e.printStackTrace()
+        if (uid == null) {
 
             Toast.makeText(
                 this,
-                e.toString(),
-                Toast.LENGTH_LONG
+                "Please login first.",
+                Toast.LENGTH_SHORT
             ).show()
 
+            return
+        }
+
+        btnComplete.isEnabled = false
+
+        val progressRef = firestore
+            .collection("user_progress")
+            .document(uid)
+
+        val userRef = firestore
+            .collection("users")
+            .document(uid)
+
+        firestore.runTransaction { transaction ->
+
+            val progressSnapshot =
+                transaction.get(progressRef)
+
+            val userSnapshot =
+                transaction.get(userRef)
+
+            if (progressSnapshot.getBoolean(topicTitle) == true) {
+
+                false
+
+            } else {
+
+                if (!userSnapshot.exists()) {
+                    throw IllegalStateException("User document not found")
+                }
+
+                transaction.set(
+                    progressRef,
+                    mapOf(topicTitle to true),
+                    SetOptions.merge()
+                )
+
+                transaction.update(
+                    userRef,
+                    "completedTopics",
+                    FieldValue.increment(1)
+                )
+
+                true
+            }
+
+        }.addOnSuccessListener { saved ->
+
+            if (saved) {
+
+                Toast.makeText(
+                    this,
+                    "Topic Completed Successfully!",
+                    Toast.LENGTH_SHORT
+                ).show()
+
+                finish()
+
+            } else {
+
+                btnComplete.text = "✓ Already Completed"
+
+                Toast.makeText(
+                    this,
+                    "Topic Already Completed",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+
+        }.addOnFailureListener { exception ->
+
+            btnComplete.isEnabled = true
+
+            Toast.makeText(
+                this,
+                "Failed to save progress: ${exception.message}",
+                Toast.LENGTH_LONG
+            ).show()
         }
     }
 
-    private fun getTopicContent(
-        topic: String
-    ): String {
+    // Topic Content
+
+    private fun getTopicContent(topic: String): String {
 
         return when (topic) {
 
