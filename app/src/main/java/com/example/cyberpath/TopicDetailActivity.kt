@@ -128,28 +128,28 @@ class TopicDetailActivity : AppCompatActivity() {
             val pdfName = when (topicTitle) {
 
                 "Introduction to Cyber Security" ->
-                    "Saurabh_Resume.pdf"
+                    "chapter_1.pdf"
 
                 "Cyber Threats & Attacks" ->
-                    "cyber_threats.pdf"
+                    "chapter_2.pdf"
 
                 "Password Security" ->
-                    "password_security.pdf"
+                    "chapter_3.pdf"
 
                 "Phishing Attacks" ->
-                    "phishing.pdf"
+                    "chapter_4.pdf"
 
                 "Malware & Ransomware" ->
-                    "malware.pdf"
+                    "chapter_5.pdf"
 
                 "Social Engineering" ->
-                    "social_engineering.pdf"
+                    "chapter_6.pdf"
 
                 "Network Security" ->
-                    "network_security.pdf"
+                    "chapter_7.pdf"
 
                 "Safe Browsing Practices" ->
-                    "safe_browsing.pdf"
+                    "chapter_8.pdf"
 
                 else -> null
             }
